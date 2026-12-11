@@ -30,7 +30,7 @@
 
 <h2>Manage News</h2>
 
-<table border="1" cellpadding="5">
+<table class="table table-bordered table-sm nt-table">
     <tr>
         <th>Title</th>
         <th>Category</th>
@@ -51,14 +51,14 @@
                     <a href="<?= site_url('article/' . $a['slug']) ?>">View</a> |
                     <a href="<?= site_url('admin/articles/edit/' . $a['id']) ?>">Edit</a> |
                     <?php if (in_array($role, ['editor', 'admin'], true)): ?>
-                        <form method="post" action="<?= site_url('admin/articles/publish/' . $a['id']) ?>" style="display:inline;">
+                        <form method="post" action="<?= site_url('admin/articles/publish/' . $a['id']) ?>" class="nt-inline">
                             <?= csrf_field() ?>
-                            <button type="submit"><?= $a['status'] === 'published' ? 'Unpublish' : 'Publish' ?></button>
+                            <button type="submit" class="btn btn-sm btn-outline-dark"><?= $a['status'] === 'published' ? 'Unpublish' : 'Publish' ?></button>
                         </form> |
                     <?php endif; ?>
-                    <form method="post" action="<?= site_url('admin/articles/delete/' . $a['id']) ?>" style="display:inline;" onsubmit="return confirm('Delete this article?');">
+                    <form method="post" action="<?= site_url('admin/articles/delete/' . $a['id']) ?>" class="nt-inline" data-confirm="Delete this article?">
                         <?= csrf_field() ?>
-                        <button type="submit">Delete</button>
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                     </form>
                 </td>
             </tr>

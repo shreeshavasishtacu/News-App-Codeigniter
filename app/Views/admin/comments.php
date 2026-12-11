@@ -12,7 +12,7 @@
     <a href="<?= site_url('admin/comments?status=rejected') ?>">Rejected</a>
 </p>
 
-<table border="1" cellpadding="5">
+<table class="table table-bordered table-sm nt-table">
     <tr><th>Article</th><th>Author</th><th>Comment</th><th>Status</th><th>Actions</th></tr>
     <?php if (empty($comments)): ?>
         <tr><td colspan="5">No comments found.</td></tr>
@@ -24,17 +24,17 @@
                 <td><?= esc($c['body']) ?></td>
                 <td><?= esc(ucfirst($c['status'])) ?></td>
                 <td>
-                    <form method="post" action="<?= site_url('admin/comments/moderate/' . $c['id'] . '/approved') ?>" style="display:inline;">
+                    <form method="post" action="<?= site_url('admin/comments/moderate/' . $c['id'] . '/approved') ?>" class="nt-inline">
                         <?= csrf_field() ?>
-                        <button type="submit">Approve</button>
+                        <button type="submit" class="btn btn-sm btn-outline-dark">Approve</button>
                     </form>
-                    <form method="post" action="<?= site_url('admin/comments/moderate/' . $c['id'] . '/rejected') ?>" style="display:inline;">
+                    <form method="post" action="<?= site_url('admin/comments/moderate/' . $c['id'] . '/rejected') ?>" class="nt-inline">
                         <?= csrf_field() ?>
-                        <button type="submit">Reject</button>
+                        <button type="submit" class="btn btn-sm btn-outline-dark">Reject</button>
                     </form>
-                    <form method="post" action="<?= site_url('admin/comments/delete/' . $c['id']) ?>" style="display:inline;">
+                    <form method="post" action="<?= site_url('admin/comments/delete/' . $c['id']) ?>" class="nt-inline" data-confirm="Delete this comment?">
                         <?= csrf_field() ?>
-                        <button type="submit">Delete</button>
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
                     </form>
                 </td>
             </tr>

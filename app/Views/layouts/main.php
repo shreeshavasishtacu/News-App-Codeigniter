@@ -9,15 +9,16 @@ $userRole = session()->get('user_role');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= esc($pageTitle ?? 'Tech News') ?></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="<?= base_url('assets/css/style.css') ?>" rel="stylesheet">
 </head>
-<body class="nt-body" data-base-url="<?= esc(rtrim(base_url(), '/')) ?>">
+<body class="nt-body">
+<div class="container nt-page">
 
 <header>
-    <h1>Tech News</h1>
-    <p>
-        <a href="<?= site_url('/') ?>">Home</a> |
-        <a href="<?= site_url('live-feed') ?>">AJAX Feed</a>
+    <h1 class="nt-title"><a href="<?= site_url('/') ?>">Tech News</a></h1>
+    <nav class="nt-bar">
+        <a href="<?= site_url('/') ?>">Home</a>
         <?php if (in_array($userRole, ['reporter', 'editor', 'admin'], true)): ?>
             | <a href="<?= site_url('admin') ?>">Newsroom (<?= esc($userRole) ?>)</a>
         <?php endif; ?>
@@ -29,25 +30,26 @@ $userRole = session()->get('user_role');
             <a href="<?= site_url('login') ?>">Sign in</a> |
             <a href="<?= site_url('register') ?>">Sign up</a>
         <?php endif; ?>
-    </p>
-    <form action="<?= site_url('search') ?>" method="get">
-        Search: <input type="text" name="q" value="<?= esc($searchQuery ?? '') ?>">
-        <button type="submit">Go</button>
+    </nav>
+    <form class="nt-search" action="<?= site_url('search') ?>" method="get">
+        <label for="q">Search:</label>
+        <input type="text" id="q" name="q" class="form-control form-control-sm" value="<?= esc($searchQuery ?? '') ?>">
+        <button type="submit" class="btn btn-sm btn-outline-dark">Go</button>
     </form>
     <hr>
 </header>
 
 <main>
-    <?php foreach (['success', 'info', 'warning', 'error'] as $key): ?>
+    <?php foreach (['success' => 'nt-flash', 'info' => 'nt-flash', 'warning' => 'nt-error', 'error' => 'nt-error'] as $key => $class): ?>
         <?php if (session()->getFlashdata($key)): ?>
-            <p><b><?= esc(session()->getFlashdata($key)) ?></b></p>
+            <p class="<?= $class ?>"><?= esc(session()->getFlashdata($key)) ?></p>
         <?php endif; ?>
     <?php endforeach; ?>
 
     <?php if (session()->getFlashdata('errors')): ?>
-        <ul>
+        <ul class="nt-error">
             <?php foreach ((array)session()->getFlashdata('errors') as $err): ?>
-                <li><b><?= esc($err) ?></b></li>
+                <li><?= esc($err) ?></li>
             <?php endforeach; ?>
         </ul>
     <?php endif; ?>
@@ -55,12 +57,12 @@ $userRole = session()->get('user_role');
     <?= $this->renderSection('content') ?>
 </main>
 
-<footer>
+<footer class="nt-meta">
     <hr>
-    <p><small>Tech News (CodeIgniter 4 &amp; REST API) | <a href="<?= site_url('/') ?>">Home</a> | <a href="<?= site_url('live-feed') ?>">AJAX Feed</a> | <a href="<?= site_url('api/v1/articles') ?>">API JSON</a></small></p>
+    Tech News (CodeIgniter 4 MVC) | <a href="<?= site_url('/') ?>">Home</a>
 </footer>
 
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</div>
 <script src="<?= base_url('assets/js/app.js') ?>"></script>
 </body>
 </html>

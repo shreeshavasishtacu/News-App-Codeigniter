@@ -83,6 +83,24 @@ class ArticleModel extends Model
         return $builder->orderBy('articles.id', 'DESC');
     }
 
+    /**
+     * Deletes an uploaded image from public/uploads once no article uses it any more.
+     * Seed articles share images (e.g. ai.png), so a file still in use is kept.
+     */
+    public function deleteImageIfUnused(?string $image): void
+    {
+        if ($image === null || $image === '') {
+            return;
+        }
+        if ($this->builder()->where('image', $image)->countAllResults() > 0) {
+            return;
+        }
+        $path = FCPATH . 'uploads/' . basename($image);
+        if (is_file($path)) {
+            unlink($path);
+        }
+    }
+
     public function generateUniqueSlug(string $title, ?int $excludeId = null): string
     {
         $base = url_title(strtolower($title), '-', true);

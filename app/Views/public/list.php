@@ -9,16 +9,15 @@
             <p>No published articles found.</p>
         <?php else: ?>
             <?php foreach ($articles as $a): ?>
-                <div>
-                    <p><i><?= esc($a['category_name']) ?></i></p>
+                <article class="article-card">
+                    <p class="nt-category"><?= esc($a['category_name']) ?></p>
                     <?php if (!empty($a['image'])): ?>
-                        <img src="<?= base_url('uploads/' . $a['image']) ?>" class="nt-thumb" alt="<?= esc($a['title']) ?>"><br>
+                        <img src="<?= base_url('uploads/' . $a['image']) ?>" class="nt-thumb" alt="<?= esc($a['title']) ?>">
                     <?php endif; ?>
                     <h3><?= esc($a['title']) ?></h3>
                     <p><?= esc($a['summary']) ?></p>
                     <a href="<?= site_url('article/' . $a['slug']) ?>">Read more</a>
-                </div>
-                <hr>
+                </article>
             <?php endforeach; ?>
 
             <?php if (!empty($pager)): ?>
@@ -37,7 +36,6 @@
                 </li>
             <?php endforeach; ?>
         </ul>
-        <p><a href="<?= site_url('live-feed') ?>">Open Live AJAX Feed</a></p>
     </aside>
 </div>
 <?= $this->endSection() ?>

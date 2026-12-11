@@ -100,12 +100,4 @@ class HomeController extends BaseController
         $msg = $status === 'approved' ? 'Comment published.' : 'Comment submitted for editor moderation.';
         return redirect()->to('/article/' . $article['slug'] . '#comments')->with('success', $msg);
     }
-
-    public function liveFeed(): string
-    {
-        return view('public/live_feed', [
-            'pageTitle'  => 'Live API Feed',
-            'categories' => (new CategoryModel())->getAllWithPublishedCounts(),
-        ]);
-    }
 }

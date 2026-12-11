@@ -117,6 +117,10 @@ class AdminController extends BaseController
 
         if ($existing) {
             $articleModel->update((int)$existing['id'], $data);
+            // A new image replaced the old one: remove the old file if nothing else uses it.
+            if (!empty($existing['image']) && $existing['image'] !== $imageName) {
+                $articleModel->deleteImageIfUnused($existing['image']);
+            }
             return redirect()->to('/admin/articles')->with('success', 'Article updated.');
         }
 
@@ -154,6 +158,7 @@ class AdminController extends BaseController
         }
 
         $articleModel->delete($id);
+        $articleModel->deleteImageIfUnused($article['image']);
         return redirect()->to('/admin/articles')->with('success', 'Article deleted.');
     }
 
@@ -182,6 +187,24 @@ class AdminController extends BaseController
         $model->insert(['name' => $name, 'slug' => $model->generateUniqueSlug($name)]);
 
         return redirect()->to('/admin/categories')->with('success', 'Category added.');
+    }
+
+    public function updateCategory(int $id)
+    {
+        $model = new CategoryModel();
+        if (!$model->find($id)) {
+            throw PageNotFoundException::forPageNotFound('Category not found.');
+        }
+
+        $rules = ['name' => "required|min_length[2]|max_length[100]|is_unique[categories.name,id,{$id}]"];
+        if (!$this->validate($rules)) {
+            return redirect()->to('/admin/categories')->with('errors', $this->validator->getErrors());
+        }
+
+        $name = trim((string)$this->request->getPost('name'));
+        $model->update($id, ['name' => $name, 'slug' => $model->generateUniqueSlug($name, $id)]);
+
+        return redirect()->to('/admin/categories')->with('success', 'Category updated.');
     }
 
     public function deleteCategory(int $id)
