@@ -11,45 +11,45 @@ $action = $isEdit ? site_url('admin/articles/edit/' . $article['id']) : site_url
 
 <h2><?= $isEdit ? 'Edit News' : 'Add News' ?></h2>
 
-<form id="article-editor-form" class="nt-form" method="post" action="<?= $action ?>" enctype="multipart/form-data">
+<form method="post" action="<?= $action ?>" enctype="multipart/form-data">
     <?= csrf_field() ?>
-    <label for="title">Title:</label>
-    <input id="title" class="form-control" type="text" name="title" maxlength="220" value="<?= esc(old('title', $article['title'] ?? '')) ?>" required>
+    Title:<br>
+    <input type="text" name="title" size="50" value="<?= esc(old('title', $article['title'] ?? '')) ?>" required><br><br>
 
-    <label for="category_id">Category:</label>
-    <select id="category_id" class="form-select" name="category_id" required>
+    Category:<br>
+    <select name="category_id" required>
         <?php $selectedCat = old('category_id', $article['category_id'] ?? ''); ?>
         <?php foreach ($categories as $c): ?>
             <option value="<?= (int)$c['id'] ?>" <?= (string)$selectedCat === (string)$c['id'] ? 'selected' : '' ?>>
                 <?= esc($c['name']) ?>
             </option>
         <?php endforeach; ?>
-    </select>
+    </select><br><br>
 
-    <label for="status">Status:</label>
+    Status:<br>
     <?php if (in_array($role, ['editor', 'admin'], true)): ?>
         <?php $selectedStatus = old('status', $article['status'] ?? 'draft'); ?>
-        <select id="status" class="form-select" name="status">
+        <select name="status">
             <option value="draft" <?= $selectedStatus === 'draft' ? 'selected' : '' ?>>Draft</option>
             <option value="published" <?= $selectedStatus === 'published' ? 'selected' : '' ?>>Published</option>
         </select>
     <?php else: ?>
-        <input id="status" class="form-control" type="text" value="Draft (Editors publish)" disabled>
+        <input type="text" value="Draft (Editors publish)" disabled>
     <?php endif; ?>
+    <br><br>
 
-    <label for="summary">Short summary:</label>
-    <textarea id="summary" class="form-control" name="summary" rows="2" required><?= esc(old('summary', $article['summary'] ?? '')) ?></textarea>
+    Short summary:<br>
+    <textarea name="summary" rows="2" cols="50" required><?= esc(old('summary', $article['summary'] ?? '')) ?></textarea><br><br>
 
-    <label for="body">Full news details:</label>
-    <textarea id="body" class="form-control" name="body" rows="6" required><?= esc(old('body', $article['body'] ?? '')) ?></textarea>
+    Full news details:<br>
+    <textarea name="body" rows="6" cols="50" required><?= esc(old('body', $article['body'] ?? '')) ?></textarea><br><br>
 
-    <label for="image">Image (optional, jpg/png/webp under 2 MB):</label>
+    Image (optional):<br>
     <?php if (!empty($article['image'])): ?>
-        <img src="<?= base_url('uploads/' . $article['image']) ?>" class="nt-thumb" alt="Current cover">
+        Current image: <?= esc($article['image']) ?><br>
     <?php endif; ?>
-    <input id="image" class="form-control" type="file" name="image" accept="image/jpeg,image/png,image/webp">
+    <input type="file" name="image"><br><br>
 
-    <p id="client-form-error" class="nt-error nt-hidden"></p>
-    <button type="submit" class="btn btn-dark">Save news</button>
+    <button type="submit">Save news</button>
 </form>
 <?= $this->endSection() ?>
