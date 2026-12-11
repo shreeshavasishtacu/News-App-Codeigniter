@@ -1,72 +1,55 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<div class="nt-news-layout">
-    <article class="nt-main-column">
-        <nav aria-label="breadcrumb" class="mb-3">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="<?= site_url('/') ?>">Home</a></li>
-                <li class="breadcrumb-item"><a href="<?= site_url('category/' . $article['category_slug']) ?>"><?= esc($article['category_name']) ?></a></li>
-                <li class="breadcrumb-item active" aria-current="page">Article</li>
-            </ol>
-        </nav>
+<article class="col-lg-8">
+    <p class="small mb-2">
+        <a class="text-dark" href="<?= site_url('/') ?>">Home</a> /
+        <a class="text-dark" href="<?= site_url('category/' . $article['category_slug']) ?>"><?= esc($article['category_name']) ?></a>
+    </p>
 
-        <?php if ($article['status'] !== 'published'): ?>
-            <div class="alert alert-warning">Draft preview (not yet visible to the public).</div>
-        <?php endif; ?>
+    <?php if ($article['status'] !== 'published'): ?>
+        <div class="alert alert-light border border-dark">Draft preview (not yet published).</div>
+    <?php endif; ?>
 
-        <h1 class="nt-article-headline mb-2"><?= esc($article['title']) ?></h1>
-        <p class="text-muted small mb-3">
-            <span class="badge text-bg-primary me-2"><?= esc($article['category_name']) ?></span>
-            By <strong><?= esc($article['author_name'] ?? 'Newsroom') ?></strong>
-            &bull;
-            <?= !empty($article['published_at']) ? esc(date('F j, Y', strtotime($article['published_at']))) : 'Draft' ?>
-        </p>
+    <h1 class="h2 mb-2"><?= esc($article['title']) ?></h1>
+    <p class="small mb-3">
+        By <?= esc($article['author_name'] ?? 'Newsroom') ?> &bull;
+        <?= !empty($article['published_at']) ? esc(date('M j, Y', strtotime($article['published_at']))) : 'Draft' ?>
+    </p>
 
-        <?php if (!empty($article['image'])): ?>
-            <img src="<?= base_url('uploads/' . $article['image']) ?>" class="img-fluid rounded mb-4 shadow-sm" alt="<?= esc($article['title']) ?>">
-        <?php endif; ?>
+    <?php if (!empty($article['image'])): ?>
+        <img src="<?= base_url('uploads/' . $article['image']) ?>" class="img-fluid border border-dark mb-3 nt-preview-img" alt="<?= esc($article['title']) ?>">
+    <?php endif; ?>
 
-        <p class="lead fw-semibold"><?= esc($article['summary']) ?></p>
-        <div class="nt-article-body mb-5"><?= nl2br(esc($article['body'])) ?></div>
+    <p class="fw-bold"><?= esc($article['summary']) ?></p>
+    <p><?= nl2br(esc($article['body'])) ?></p>
 
-        <section id="comments" class="border-top pt-4" data-article-slug="<?= esc($article['slug']) ?>">
-            <h2 class="h4 mb-3">Comments (<span id="comment-count"><?= count($comments) ?></span>)</h2>
+    <section id="comments" class="border-top border-dark pt-3 mt-4">
+        <h2 class="h5 mb-3">Comments (<?= count($comments) ?>)</h2>
 
-            <?php if (session()->get('user_id')): ?>
-                <form method="post" action="<?= site_url('article/' . $article['slug'] . '/comment') ?>" class="card card-body mb-4 shadow-sm">
-                    <?= csrf_field() ?>
-                    <div class="mb-3">
-                        <label for="comment-body" class="form-label">Comment as <strong><?= esc(session()->get('user_name')) ?></strong></label>
-                        <textarea id="comment-body" name="body" rows="3" class="form-control" required><?= esc(old('body')) ?></textarea>
-                        <div class="form-text">Reader comments appear once approved by an editor.</div>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-sm align-self-start">Post Comment</button>
-                </form>
-            <?php else: ?>
-                <div class="alert alert-light border mb-4">
-                    <a href="<?= site_url('login') ?>">Sign in</a> to submit a comment.
+        <?php if (session()->get('user_id')): ?>
+            <form method="post" action="<?= site_url('article/' . $article['slug'] . '/comment') ?>" class="mb-4">
+                <?= csrf_field() ?>
+                <div class="mb-2">
+                    <label for="c-body" class="form-label small">Add comment as <?= esc(session()->get('user_name')) ?></label>
+                    <textarea id="c-body" name="body" rows="2" class="form-control border-dark" required><?= esc(old('body')) ?></textarea>
                 </div>
-            <?php endif; ?>
+                <button type="submit" class="btn btn-dark btn-sm">Post Comment</button>
+            </form>
+        <?php else: ?>
+            <p class="small"><a class="text-dark" href="<?= site_url('login') ?>">Login</a> to comment.</p>
+        <?php endif; ?>
 
-            <div id="comments-list" class="list-group">
-                <?php if (empty($comments)): ?>
-                    <p class="text-muted mb-0">No approved comments yet.</p>
-                <?php else: ?>
-                    <?php foreach ($comments as $c): ?>
-                        <div class="list-group-item">
-                            <div class="d-flex justify-content-between mb-1">
-                                <strong><?= esc($c['author_name']) ?></strong>
-                                <small class="text-muted"><?= esc(date('M j, Y g:i A', strtotime($c['created_at']))) ?></small>
-                            </div>
-                            <p class="mb-0"><?= nl2br(esc($c['body'])) ?></p>
-                        </div>
-                    <?php endforeach; ?>
-                <?php endif; ?>
-            </div>
-        </section>
-    </article>
-
-    <?= view('partials/sidebar', ['categories' => $categories]) ?>
-</div>
+        <?php if (empty($comments)): ?>
+            <p class="small">No approved comments yet.</p>
+        <?php else: ?>
+            <?php foreach ($comments as $c): ?>
+                <div class="border border-dark p-2 mb-2">
+                    <div class="small fw-bold"><?= esc($c['author_name']) ?> <span class="fw-normal">&bull; <?= esc($c['created_at']) ?></span></div>
+                    <p class="mb-0 small"><?= nl2br(esc($c['body'])) ?></p>
+                </div>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </section>
+</article>
 <?= $this->endSection() ?>

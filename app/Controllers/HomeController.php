@@ -11,16 +11,13 @@ class HomeController extends BaseController
 {
     public function index(): string
     {
-        $articleModel  = new ArticleModel();
-        $categoryModel = new CategoryModel();
-
-        $articles = $articleModel->publishedQuery()->paginate(4, 'news');
-
-        return view('public/home', [
-            'pageTitle'  => 'Latest Technology News',
-            'articles'   => $articles,
+        $articleModel = new ArticleModel();
+        return view('public/list', [
+            'pageTitle'  => 'Home',
+            'heading'    => 'Latest Technology News',
+            'articles'   => $articleModel->publishedQuery()->paginate(4, 'news'),
             'pager'      => $articleModel->pager,
-            'categories' => $categoryModel->getAllWithPublishedCounts(),
+            'categories' => (new CategoryModel())->getAllWithPublishedCounts(),
         ]);
     }
 
@@ -28,18 +25,15 @@ class HomeController extends BaseController
     {
         $categoryModel = new CategoryModel();
         $category      = $categoryModel->where('slug', $slug)->first();
-
         if (!$category) {
             throw PageNotFoundException::forPageNotFound('Category not found.');
         }
 
         $articleModel = new ArticleModel();
-        $articles     = $articleModel->publishedQuery($slug)->paginate(4, 'news');
-
-        return view('public/category', [
+        return view('public/list', [
             'pageTitle'  => $category['name'],
-            'category'   => $category,
-            'articles'   => $articles,
+            'heading'    => 'Category: ' . $category['name'],
+            'articles'   => $articleModel->publishedQuery($slug)->paginate(4, 'news'),
             'pager'      => $articleModel->pager,
             'categories' => $categoryModel->getAllWithPublishedCounts(),
         ]);
@@ -47,34 +41,25 @@ class HomeController extends BaseController
 
     public function search(): string
     {
-        $q             = trim((string)$this->request->getGet('q'));
-        $articleModel  = new ArticleModel();
-        $categoryModel = new CategoryModel();
+        $q            = trim((string)$this->request->getGet('q'));
+        $articleModel = new ArticleModel();
 
-        $articles = [];
-        $pager    = null;
-        if ($q !== '') {
-            $articles = $articleModel->publishedQuery(null, $q)->paginate(4, 'news');
-            $pager    = $articleModel->pager;
-        }
+        $articles = $q !== '' ? $articleModel->publishedQuery(null, $q)->paginate(4, 'news') : [];
 
-        return view('public/search', [
-            'pageTitle'   => $q !== '' ? 'Search: ' . $q : 'Search News',
+        return view('public/list', [
+            'pageTitle'   => 'Search',
+            'heading'     => $q !== '' ? 'Search: "' . $q . '"' : 'Search News',
             'searchQuery' => $q,
             'articles'    => $articles,
-            'pager'       => $pager,
-            'categories'  => $categoryModel->getAllWithPublishedCounts(),
+            'pager'       => $q !== '' ? $articleModel->pager : null,
+            'categories'  => (new CategoryModel())->getAllWithPublishedCounts(),
         ]);
     }
 
     public function article(string $slug): string
     {
-        $articleModel  = new ArticleModel();
-        $categoryModel = new CategoryModel();
-        $commentModel  = new CommentModel();
-
-        $article = $articleModel->findWithDetailsBySlug($slug);
-        $role    = session()->get('user_role');
+        $article      = (new ArticleModel())->findWithDetailsBySlug($slug);
+        $role         = session()->get('user_role');
         $canViewDraft = in_array($role, ['editor', 'admin'], true)
             || ($role === 'reporter' && (int)($article['author_id'] ?? 0) === (int)session()->get('user_id'));
 
@@ -85,18 +70,42 @@ class HomeController extends BaseController
         return view('public/article', [
             'pageTitle'  => $article['title'],
             'article'    => $article,
-            'comments'   => $commentModel->approvedForArticle((int)$article['id']),
-            'categories' => $categoryModel->getAllWithPublishedCounts(),
+            'comments'   => (new CommentModel())->approvedForArticle((int)$article['id']),
+            'categories' => (new CategoryModel())->getAllWithPublishedCounts(),
         ]);
+    }
+
+    public function postComment(string $slug)
+    {
+        $article = (new ArticleModel())->where('slug', $slug)->where('status', 'published')->first();
+        if (!$article) {
+            throw PageNotFoundException::forPageNotFound('Article not found.');
+        }
+
+        if (!$this->validate(['body' => 'required|min_length[2]|max_length[1000]'])) {
+            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        }
+
+        $role   = (string)session()->get('user_role');
+        $status = in_array($role, ['editor', 'admin'], true) ? 'approved' : 'pending';
+
+        (new CommentModel())->insert([
+            'article_id'  => (int)$article['id'],
+            'user_id'     => (int)session()->get('user_id'),
+            'author_name' => (string)session()->get('user_name'),
+            'body'        => trim((string)$this->request->getPost('body')),
+            'status'      => $status,
+        ]);
+
+        $msg = $status === 'approved' ? 'Comment published.' : 'Comment submitted for editor moderation.';
+        return redirect()->to('/article/' . $article['slug'] . '#comments')->with('success', $msg);
     }
 
     public function liveFeed(): string
     {
-        $categoryModel = new CategoryModel();
-
         return view('public/live_feed', [
-            'pageTitle'  => 'Live REST API Feed',
-            'categories' => $categoryModel->getAllWithPublishedCounts(),
+            'pageTitle'  => 'Live API Feed',
+            'categories' => (new CategoryModel())->getAllWithPublishedCounts(),
         ]);
     }
 }

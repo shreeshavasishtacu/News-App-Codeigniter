@@ -4,35 +4,32 @@ $(function () {
     const baseUrl = ($('body').data('base-url') || '').replace(/\/$/, '');
     const apiBase = baseUrl + '/api/v1';
 
-    function escapeHtml(text) {
+    function escHtml(text) {
         return $('<div>').text(text == null ? '' : String(text)).html();
     }
 
-    // Client-side convenience validation on the editorial article form
+    // Client-side validation convenience on article form
     $('#article-editor-form').on('submit', function (e) {
         const title = $.trim($('#title').val());
         const summary = $.trim($('#summary').val());
         const body = $.trim($('#body').val());
         const $err = $('#client-form-error');
-
         const problems = [];
+
         if (title.length < 3) problems.push('Title must be at least 3 characters.');
         if (summary.length < 5) problems.push('Summary must be at least 5 characters.');
-        if (body.length < 10) problems.push('Article body must be at least 10 characters.');
+        if (body.length < 10) problems.push('Body must be at least 10 characters.');
 
         if (problems.length > 0) {
             e.preventDefault();
-            $err.html(problems.map(escapeHtml).join('<br>')).removeClass('d-none');
+            $err.html(problems.map(escHtml).join('<br>')).removeClass('d-none');
         } else {
             $err.addClass('d-none');
         }
     });
 
-    // Interactive Live REST API Feed
     const $liveApp = $('#nt-live-app');
-    if ($liveApp.length === 0) {
-        return;
-    }
+    if ($liveApp.length === 0) return;
 
     const state = {
         page: 1,
@@ -44,129 +41,97 @@ $(function () {
     };
 
     const $grid = $('#api-feed-grid');
-    const $loading = $('#api-loading');
-    const $error = $('#api-error');
-    const $empty = $('#api-empty');
-    const $loadMore = $('#api-load-more');
 
     function updateAuthUI() {
         if (state.token && state.user) {
-            $('#api-auth-status')
-                .removeClass('text-muted text-danger')
-                .addClass('text-success')
-                .html('Authenticated as <strong>' + escapeHtml(state.user.name) + '</strong> (<code>' + escapeHtml(state.user.role) + '</code>)');
+            $('#api-auth-status').text('Token active for ' + state.user.name + ' (' + state.user.role + ')');
             $('#api-logout-btn').removeClass('d-none');
         } else {
-            $('#api-auth-status')
-                .removeClass('text-success text-danger')
-                .addClass('text-muted')
-                .text('Not authenticated with API token.');
+            $('#api-auth-status').text('Not authenticated.');
             $('#api-logout-btn').addClass('d-none');
         }
     }
 
-    function renderArticleCard(a) {
-        const imgHtml = a.image
-            ? '<img src="' + escapeHtml(baseUrl + '/uploads/' + a.image) + '" class="card-img-top nt-card-img" alt="' + escapeHtml(a.title) + '">'
+    function renderCard(a) {
+        const img = a.image
+            ? '<img src="' + escHtml(baseUrl + '/uploads/' + a.image) + '" class="nt-card-img" alt="' + escHtml(a.title) + '">'
             : '';
-        const dateText = a.published_at ? escapeHtml(a.published_at.slice(0, 10)) : 'Draft';
-        const articleUrl = baseUrl + '/article/' + encodeURIComponent(a.slug);
+        const date = a.published_at ? escHtml(a.published_at.slice(0, 10)) : '';
+        const url = baseUrl + '/article/' + encodeURIComponent(a.slug);
 
         return (
-            '<article class="nt-article-card card h-100">' +
-                imgHtml +
-                '<div class="card-body d-flex flex-column">' +
-                    '<div class="nt-card-meta">' +
-                        '<span class="nt-cat-badge">' + escapeHtml(a.category_name) + '</span>' +
-                        '<span class="nt-date">' + dateText + '</span>' +
-                    '</div>' +
-                    '<h3 class="nt-card-title h5"><a href="' + escapeHtml(articleUrl) + '">' + escapeHtml(a.title) + '</a></h3>' +
-                    '<p class="nt-card-summary flex-grow-1">' + escapeHtml(a.summary) + '</p>' +
-                    '<div class="nt-card-preview small text-secondary d-none mb-2">' + escapeHtml(a.body) + '</div>' +
-                    '<div class="nt-card-footer">' +
-                        '<button type="button" class="btn btn-link btn-sm p-0 nt-read-toggle">Quick preview</button>' +
-                        '<a class="btn btn-outline-primary btn-sm" href="' + escapeHtml(articleUrl) + '">Open</a>' +
+            '<article class="nt-card">' +
+                img +
+                '<div class="nt-card-body">' +
+                    '<div class="nt-bar small mb-1"><span class="text-uppercase">' + escHtml(a.category_name) + '</span><span>' + date + '</span></div>' +
+                    '<h2 class="h5 mb-2"><a class="text-dark text-decoration-none" href="' + escHtml(url) + '">' + escHtml(a.title) + '</a></h2>' +
+                    '<p class="small mb-2">' + escHtml(a.summary) + '</p>' +
+                    '<div class="nt-card-preview small d-none mb-2">' + escHtml(a.body) + '</div>' +
+                    '<div class="nt-card-foot">' +
+                        '<button type="button" class="btn btn-link text-dark btn-sm p-0 nt-read-toggle">Preview</button>' +
+                        '<a class="btn btn-outline-dark btn-sm" href="' + escHtml(url) + '">Read more</a>' +
                     '</div>' +
                 '</div>' +
             '</article>'
         );
     }
 
-    function fetchArticles(append) {
-        $error.addClass('d-none');
-        $empty.addClass('d-none');
-        $loading.removeClass('d-none');
+    function loadArticles(append) {
+        $('#api-error, #api-empty').addClass('d-none');
+        $('#api-loading').removeClass('d-none');
 
-        $.ajax({
-            url: apiBase + '/articles',
-            method: 'GET',
-            dataType: 'json',
-            data: {
-                page: state.page,
-                per_page: state.perPage,
-                category: state.category,
-                search: state.search,
-            },
+        $.getJSON(apiBase + '/articles', {
+            page: state.page,
+            per_page: state.perPage,
+            category: state.category,
+            search: state.search,
         })
             .done(function (res) {
                 const items = (res && res.data) || [];
                 const meta = (res && res.meta) || {};
-
-                if (!append) {
-                    $grid.empty();
-                }
+                if (!append) $grid.empty();
 
                 if (items.length === 0 && !append) {
-                    $empty.removeClass('d-none');
+                    $('#api-empty').removeClass('d-none');
                 } else {
                     items.forEach(function (item) {
-                        $grid.append(renderArticleCard(item));
+                        $grid.append(renderCard(item));
                     });
                 }
-
-                if (meta.has_more) {
-                    $loadMore.removeClass('d-none');
-                } else {
-                    $loadMore.addClass('d-none');
-                }
+                $('#api-load-more').toggleClass('d-none', !meta.has_more);
             })
             .fail(function (xhr) {
-                const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Failed to load articles from API.';
-                $error.text(msg).removeClass('d-none');
+                const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Failed to load articles.';
+                $('#api-error').text(msg).removeClass('d-none');
             })
             .always(function () {
-                $loading.addClass('d-none');
+                $('#api-loading').addClass('d-none');
             });
     }
 
-    // Event delegation for "Quick preview" toggle
     $grid.on('click', '.nt-read-toggle', function () {
         const $btn = $(this);
-        const $preview = $btn.closest('.card-body').find('.nt-card-preview');
-        $preview.toggleClass('d-none');
-        $btn.text($preview.hasClass('d-none') ? 'Quick preview' : 'Hide preview');
+        const $prev = $btn.closest('.nt-card-body').find('.nt-card-preview');
+        $prev.toggleClass('d-none');
+        $btn.text($prev.hasClass('d-none') ? 'Preview' : 'Hide');
     });
 
-    // Category filter tabs
     $('#api-category-tabs').on('click', 'button', function () {
-        const $btn = $(this);
-        $('#api-category-tabs button').removeClass('btn-primary active').addClass('btn-outline-primary');
-        $btn.removeClass('btn-outline-primary').addClass('btn-primary active');
-
-        state.category = $btn.data('category') || '';
+        $('#api-category-tabs button').removeClass('btn-dark active').addClass('btn-outline-dark');
+        $(this).removeClass('btn-outline-dark').addClass('btn-dark active');
+        state.category = $(this).data('category') || '';
         state.page = 1;
-        fetchArticles(false);
+        loadArticles(false);
     });
 
-    // Debounced live search
-    let searchTimer = null;
+    let timer = null;
     $('#api-live-search').on('input', function () {
-        clearTimeout(searchTimer);
-        const val = $.trim($(this).val());
-        searchTimer = setTimeout(function () {
-            state.search = val;
+        clearTimeout(timer);
+        const q = $.trim($(this).val());
+        timer = setTimeout(function () {
+            state.search = q;
             state.page = 1;
-            fetchArticles(false);
+            loadArticles(false);
         }, 250);
     });
 
@@ -174,16 +139,14 @@ $(function () {
         $('#api-live-search').val('');
         state.search = '';
         state.page = 1;
-        fetchArticles(false);
+        loadArticles(false);
     });
 
-    // Load more pagination
-    $loadMore.on('click', function () {
+    $('#api-load-more').on('click', function () {
         state.page += 1;
-        fetchArticles(true);
+        loadArticles(true);
     });
 
-    // Bearer Token Login
     $('#api-login-form').on('submit', function (e) {
         e.preventDefault();
         $.ajax({
@@ -194,7 +157,6 @@ $(function () {
             data: JSON.stringify({
                 email: $('#api-email').val(),
                 password: $('#api-password').val(),
-                device: 'jquery-live-feed',
             }),
         })
             .done(function (res) {
@@ -205,8 +167,7 @@ $(function () {
                 updateAuthUI();
             })
             .fail(function (xhr) {
-                const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Login failed.';
-                $('#api-auth-status').removeClass('text-success text-muted').addClass('text-danger').text(msg);
+                $('#api-auth-status').text((xhr.responseJSON && xhr.responseJSON.message) || 'Login failed.');
             });
     });
 
@@ -224,11 +185,9 @@ $(function () {
         });
     });
 
-    // Protected Create Article via REST API
     $('#api-create-form').on('submit', function (e) {
         e.preventDefault();
-        const $fb = $('#api-create-feedback').removeClass('text-danger text-success').text('Submitting...');
-
+        const $fb = $('#api-create-feedback').text('Sending...');
         $.ajax({
             url: apiBase + '/articles',
             method: 'POST',
@@ -240,25 +199,25 @@ $(function () {
                 category_id: Number($('#api-art-category').val()),
                 summary: $('#api-art-summary').val(),
                 body: $('#api-art-body').val(),
-                status: $('#api-art-status').val(),
+                status: 'published',
             }),
         })
             .done(function (res) {
-                $fb.addClass('text-success').text(res.message || 'Article created.');
+                $fb.text(res.message || 'Created.');
                 $('#api-create-form')[0].reset();
                 state.page = 1;
-                fetchArticles(false);
+                loadArticles(false);
             })
             .fail(function (xhr) {
                 const json = xhr.responseJSON || {};
-                let msg = json.message || 'Request failed (' + xhr.status + ').';
+                let msg = json.message || 'Error ' + xhr.status;
                 if (xhr.status === 422 && json.errors) {
                     msg += ' ' + Object.values(json.errors).join(' ');
                 }
-                $fb.addClass('text-danger').text(msg);
+                $fb.text(msg);
             });
     });
 
     updateAuthUI();
-    fetchArticles(false);
+    loadArticles(false);
 });
