@@ -22,9 +22,9 @@ $(function () {
 
         if (problems.length > 0) {
             e.preventDefault();
-            $err.html(problems.map(escHtml).join('<br>')).removeClass('d-none');
+            $err.html('<b>' + problems.map(escHtml).join('<br>') + '</b>').removeClass('nt-hidden');
         } else {
-            $err.addClass('d-none');
+            $err.addClass('nt-hidden');
         }
     });
 
@@ -45,40 +45,37 @@ $(function () {
     function updateAuthUI() {
         if (state.token && state.user) {
             $('#api-auth-status').text('Token active for ' + state.user.name + ' (' + state.user.role + ')');
-            $('#api-logout-btn').removeClass('d-none');
+            $('#api-logout-btn').removeClass('nt-hidden');
         } else {
             $('#api-auth-status').text('Not authenticated.');
-            $('#api-logout-btn').addClass('d-none');
+            $('#api-logout-btn').addClass('nt-hidden');
         }
     }
 
     function renderCard(a) {
         const img = a.image
-            ? '<img src="' + escHtml(baseUrl + '/uploads/' + a.image) + '" class="nt-card-img" alt="' + escHtml(a.title) + '">'
+            ? '<img src="' + escHtml(baseUrl + '/uploads/' + a.image) + '" class="nt-thumb" alt="' + escHtml(a.title) + '"><br>'
             : '';
-        const date = a.published_at ? escHtml(a.published_at.slice(0, 10)) : '';
         const url = baseUrl + '/article/' + encodeURIComponent(a.slug);
 
         return (
-            '<article class="nt-card">' +
+            '<div>' +
+                '<p><i>' + escHtml(a.category_name) + '</i></p>' +
                 img +
-                '<div class="nt-card-body">' +
-                    '<div class="nt-bar small mb-1"><span class="text-uppercase">' + escHtml(a.category_name) + '</span><span>' + date + '</span></div>' +
-                    '<h2 class="h5 mb-2"><a class="text-dark text-decoration-none" href="' + escHtml(url) + '">' + escHtml(a.title) + '</a></h2>' +
-                    '<p class="small mb-2">' + escHtml(a.summary) + '</p>' +
-                    '<div class="nt-card-preview small d-none mb-2">' + escHtml(a.body) + '</div>' +
-                    '<div class="nt-card-foot">' +
-                        '<button type="button" class="btn btn-link text-dark btn-sm p-0 nt-read-toggle">Preview</button>' +
-                        '<a class="btn btn-outline-dark btn-sm" href="' + escHtml(url) + '">Read more</a>' +
-                    '</div>' +
-                '</div>' +
-            '</article>'
+                '<h3>' + escHtml(a.title) + '</h3>' +
+                '<p>' + escHtml(a.summary) + '</p>' +
+                '<p class="nt-card-preview nt-hidden">' + escHtml(a.body) + '</p>' +
+                '<p>' +
+                    '<a href="' + escHtml(url) + '">Read more</a> | ' +
+                    '<button type="button" class="nt-read-toggle">Preview</button>' +
+                '</p>' +
+            '</div><hr>'
         );
     }
 
     function loadArticles(append) {
-        $('#api-error, #api-empty').addClass('d-none');
-        $('#api-loading').removeClass('d-none');
+        $('#api-error, #api-empty').addClass('nt-hidden');
+        $('#api-loading').removeClass('nt-hidden');
 
         $.getJSON(apiBase + '/articles', {
             page: state.page,
@@ -92,33 +89,31 @@ $(function () {
                 if (!append) $grid.empty();
 
                 if (items.length === 0 && !append) {
-                    $('#api-empty').removeClass('d-none');
+                    $('#api-empty').removeClass('nt-hidden');
                 } else {
                     items.forEach(function (item) {
                         $grid.append(renderCard(item));
                     });
                 }
-                $('#api-load-more').toggleClass('d-none', !meta.has_more);
+                $('#api-load-more').toggleClass('nt-hidden', !meta.has_more);
             })
             .fail(function (xhr) {
                 const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Failed to load articles.';
-                $('#api-error').text(msg).removeClass('d-none');
+                $('#api-error').text(msg).removeClass('nt-hidden');
             })
             .always(function () {
-                $('#api-loading').addClass('d-none');
+                $('#api-loading').addClass('nt-hidden');
             });
     }
 
     $grid.on('click', '.nt-read-toggle', function () {
         const $btn = $(this);
-        const $prev = $btn.closest('.nt-card-body').find('.nt-card-preview');
-        $prev.toggleClass('d-none');
-        $btn.text($prev.hasClass('d-none') ? 'Preview' : 'Hide');
+        const $prev = $btn.closest('div').find('.nt-card-preview');
+        $prev.toggleClass('nt-hidden');
+        $btn.text($prev.hasClass('nt-hidden') ? 'Preview' : 'Hide');
     });
 
     $('#api-category-tabs').on('click', 'button', function () {
-        $('#api-category-tabs button').removeClass('btn-dark active').addClass('btn-outline-dark');
-        $(this).removeClass('btn-outline-dark').addClass('btn-dark active');
         state.category = $(this).data('category') || '';
         state.page = 1;
         loadArticles(false);

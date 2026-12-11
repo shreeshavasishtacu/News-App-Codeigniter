@@ -6,65 +6,51 @@ $isEdit = !empty($article);
 $role   = session()->get('user_role');
 $action = $isEdit ? site_url('admin/articles/edit/' . $article['id']) : site_url('admin/articles/create');
 ?>
-<div class="nt-form-box">
-    <div class="nt-bar mb-3">
-        <h1 class="h4 mb-0"><?= $isEdit ? 'Edit Article' : 'New Article' ?></h1>
-        <a class="btn btn-outline-dark btn-sm" href="<?= site_url('admin/articles') ?>">Back</a>
-    </div>
+<p><a href="<?= site_url('admin/articles') ?>">Back to admin</a></p>
+<hr>
 
-    <form id="article-editor-form" method="post" action="<?= $action ?>" enctype="multipart/form-data" class="nt-box">
-        <?= csrf_field() ?>
-        <div class="mb-3">
-            <label for="title" class="form-label">Title</label>
-            <input id="title" type="text" name="title" class="form-control border-dark" value="<?= esc(old('title', $article['title'] ?? '')) ?>" required>
-        </div>
+<h2><?= $isEdit ? 'Edit News' : 'Add News' ?></h2>
 
-        <div class="row g-3 mb-3">
-            <div class="col-md-6">
-                <label for="category_id" class="form-label">Category</label>
-                <select id="category_id" name="category_id" class="form-select border-dark" required>
-                    <?php $selectedCat = old('category_id', $article['category_id'] ?? ''); ?>
-                    <?php foreach ($categories as $c): ?>
-                        <option value="<?= (int)$c['id'] ?>" <?= (string)$selectedCat === (string)$c['id'] ? 'selected' : '' ?>>
-                            <?= esc($c['name']) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="col-md-6">
-                <label for="status" class="form-label">Status</label>
-                <?php if (in_array($role, ['editor', 'admin'], true)): ?>
-                    <?php $selectedStatus = old('status', $article['status'] ?? 'draft'); ?>
-                    <select id="status" name="status" class="form-select border-dark">
-                        <option value="draft" <?= $selectedStatus === 'draft' ? 'selected' : '' ?>>Draft</option>
-                        <option value="published" <?= $selectedStatus === 'published' ? 'selected' : '' ?>>Published</option>
-                    </select>
-                <?php else: ?>
-                    <input id="status" type="text" class="form-control border-dark" value="Draft (Editors publish)" disabled>
-                <?php endif; ?>
-            </div>
-        </div>
+<form id="article-editor-form" method="post" action="<?= $action ?>" enctype="multipart/form-data">
+    <?= csrf_field() ?>
+    Title:<br>
+    <input id="title" type="text" name="title" size="50" value="<?= esc(old('title', $article['title'] ?? '')) ?>" required><br><br>
 
-        <div class="mb-3">
-            <label for="summary" class="form-label">Summary</label>
-            <textarea id="summary" name="summary" rows="2" class="form-control border-dark" required><?= esc(old('summary', $article['summary'] ?? '')) ?></textarea>
-        </div>
+    Category:<br>
+    <select id="category_id" name="category_id" required>
+        <?php $selectedCat = old('category_id', $article['category_id'] ?? ''); ?>
+        <?php foreach ($categories as $c): ?>
+            <option value="<?= (int)$c['id'] ?>" <?= (string)$selectedCat === (string)$c['id'] ? 'selected' : '' ?>>
+                <?= esc($c['name']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select><br><br>
 
-        <div class="mb-3">
-            <label for="body" class="form-label">Body</label>
-            <textarea id="body" name="body" rows="6" class="form-control border-dark" required><?= esc(old('body', $article['body'] ?? '')) ?></textarea>
-        </div>
+    Status:<br>
+    <?php if (in_array($role, ['editor', 'admin'], true)): ?>
+        <?php $selectedStatus = old('status', $article['status'] ?? 'draft'); ?>
+        <select id="status" name="status">
+            <option value="draft" <?= $selectedStatus === 'draft' ? 'selected' : '' ?>>Draft</option>
+            <option value="published" <?= $selectedStatus === 'published' ? 'selected' : '' ?>>Published</option>
+        </select>
+    <?php else: ?>
+        <input type="text" value="Draft (Editors publish)" disabled>
+    <?php endif; ?>
+    <br><br>
 
-        <div class="mb-3">
-            <label for="image" class="form-label">Image (JPG, PNG, WebP, max 2 MB)</label>
-            <?php if (!empty($article['image'])): ?>
-                <div class="mb-2"><img src="<?= base_url('uploads/' . $article['image']) ?>" alt="Current cover" class="nt-thumb border border-dark"></div>
-            <?php endif; ?>
-            <input id="image" type="file" name="image" class="form-control border-dark" accept=".jpg,.jpeg,.png,.webp">
-        </div>
+    Short summary:<br>
+    <textarea id="summary" name="summary" rows="2" cols="50" required><?= esc(old('summary', $article['summary'] ?? '')) ?></textarea><br><br>
 
-        <div id="client-form-error" class="alert alert-light border border-dark d-none"></div>
-        <button type="submit" class="btn btn-dark"><?= $isEdit ? 'Save Changes' : 'Save Article' ?></button>
-    </form>
-</div>
+    Full news details:<br>
+    <textarea id="body" name="body" rows="6" cols="50" required><?= esc(old('body', $article['body'] ?? '')) ?></textarea><br><br>
+
+    Image (optional):<br>
+    <?php if (!empty($article['image'])): ?>
+        <img src="<?= base_url('uploads/' . $article['image']) ?>" class="nt-thumb" alt="Current cover"><br>
+    <?php endif; ?>
+    <input id="image" type="file" name="image"><br><br>
+
+    <p id="client-form-error" class="nt-hidden"></p>
+    <button type="submit">Publish news</button>
+</form>
 <?= $this->endSection() ?>

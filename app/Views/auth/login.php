@@ -1,27 +1,24 @@
 <?= $this->extend('layouts/main') ?>
 
 <?= $this->section('content') ?>
-<div class="mx-auto nt-auth-box">
-    <h1 class="h4 border-bottom border-dark pb-2 mb-3">Sign in</h1>
-    <form method="post" action="<?= site_url('login') ?>" class="nt-box">
-        <?= csrf_field() ?>
-        <div class="mb-3">
-            <label for="email" class="form-label">Email</label>
-            <input id="email" type="email" name="email" class="form-control border-dark" value="<?= esc(old('email')) ?>" required>
-        </div>
-        <div class="mb-3">
-            <label for="password" class="form-label">Password</label>
-            <input id="password" type="password" name="password" class="form-control border-dark" required>
-        </div>
-        <button type="submit" class="btn btn-dark w-100">Login</button>
-    </form>
-    <p class="small mt-2">New user? <a class="text-dark" href="<?= site_url('register') ?>">Sign up</a></p>
-    <div class="nt-box small">
-        <strong>Demo Accounts (4 roles):</strong><br>
-        Admin: <code>admin@newstech.local</code> / <code>Admin@123</code><br>
-        Editor: <code>editor@newstech.local</code> / <code>Editor@123</code><br>
-        Reporter: <code>reporter@newstech.local</code> / <code>Reporter@123</code><br>
-        Reader: <code>reader@newstech.local</code> / <code>Reader@123</code>
-    </div>
-</div>
+<h2>Sign in</h2>
+
+<form method="post" action="<?= site_url('login') ?>">
+    <?= csrf_field() ?>
+    Email:<br>
+    <input type="email" name="email" value="<?= esc(old('email')) ?>" required><br><br>
+
+    Password:<br>
+    <input type="password" name="password" required><br><br>
+
+    <button type="submit">Sign in</button>
+</form>
+
+<p>New user? <a href="<?= site_url('register') ?>">Sign up</a></p>
+<p><small>
+    Admin: admin@newstech.local / Admin@123<br>
+    Editor: editor@newstech.local / Editor@123<br>
+    Reporter: reporter@newstech.local / Reporter@123<br>
+    Reader: reader@newstech.local / Reader@123
+</small></p>
 <?= $this->endSection() ?>
