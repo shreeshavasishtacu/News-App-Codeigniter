@@ -29,9 +29,9 @@
     <h3>API Token Test (Bearer Auth)</h3>
     <form id="api-login-form">
         Email:<br>
-        <input id="api-email" type="email" value="editor@newstech.local" required><br><br>
+        <input id="api-email" type="email" required><br><br>
         Password:<br>
-        <input id="api-password" type="password" value="Editor@123" required><br><br>
+        <input id="api-password" type="password" required><br><br>
         <button type="submit">Get Token</button>
         <button type="button" id="api-logout-btn" class="nt-hidden">Revoke Token</button>
     </form>

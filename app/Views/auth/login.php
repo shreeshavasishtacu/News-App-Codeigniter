@@ -15,10 +15,4 @@
 </form>
 
 <p>New user? <a href="<?= site_url('register') ?>">Sign up</a></p>
-<p><small>
-    Admin: admin@newstech.local / Admin@123<br>
-    Editor: editor@newstech.local / Editor@123<br>
-    Reporter: reporter@newstech.local / Reporter@123<br>
-    Reader: reader@newstech.local / Reader@123
-</small></p>
 <?= $this->endSection() ?>
