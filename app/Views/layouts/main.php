@@ -26,11 +26,6 @@ $userRole = session()->get('user_role');
         <a href="<?= site_url('register') ?>">Sign up</a>
     <?php endif; ?>
 </p>
-
-<form action="<?= site_url('search') ?>" method="get">
-    Search: <input type="text" name="q" value="<?= esc($searchQuery ?? '') ?>">
-    <button type="submit">Go</button>
-</form>
 <hr>
 
 <?php foreach (['success', 'info', 'warning', 'error'] as $key): ?>
